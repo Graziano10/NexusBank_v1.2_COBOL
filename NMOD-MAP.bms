@@ -1,0 +1,275 @@
+         TITLE 'NMODSET - NexusBank Modifica Anagrafica Cliente Map Set'
+***********************************************************************
+* NMOD-MAP.BMS — Schermata modifica anagrafica cliente
+* Mapset: NMODSET
+* Map:    NMODMAP
+* Schermo: 24 righe x 80 colonne (3270 Model 2)
+*
+* Flusso pseudo-conversational (3 passi):
+*   Passo 1 (CA='00'): Ricerca cliente per CF/PIVA o CUSTOMER_ID
+*   Passo 2 (CA='01'): Visualizza dati attuali, operatore modifica
+*   Passo 3 (CA='02'): Mostra before/after e chiede conferma esplicita
+*
+* Campi modificabili (tutti opzionali — blank = non modificare):
+*   Indirizzo residenza (via, CAP, comune, provincia)
+*   Telefono, cellulare, email
+*   Stato cliente: AT/SO (solo RESP+; AM e CH richiedono DIR)
+*   Rischio AML: B/M/A (solo DIR)
+*
+* Campi NON modificabili tramite questo programma:
+*   CUSTOMER_ID, CODICE_FISCALE, PARTITA_IVA (dato fiscale immutabile)
+*   TIPO_CLIENTE, DATA_NASCITA, COGNOME, NOME (variazione nominativa
+*   richiede procedura separata con documentazione legale)
+*
+* Autorizzazione minima: RESP
+* Autorizzazione per cambio stato AM/CH e rischio AML: DIR
+*
+* Ogni modifica produce:
+*   - UPDATE NEXUSBANK.CUSTOMERS
+*   - INSERT NEXUSBANK.AUDIT_LOG (before + after value)
+***********************************************************************
+NMODSET  DFHMSD TYPE=&SYSPARM,
+               LANG=COBOL,
+               MODE=INOUT,
+               TERM=3270-2,
+               CTRL=FREEKB,
+               STORAGE=AUTO,
+               TIOAPFX=YES
+*
+NMODMAP  DFHMDI SIZE=(24,80),
+               LINE=1,
+               COLUMN=1
+*
+* Riga 1: Intestazione
+         DFHMDF POS=(1,1),
+               LENGTH=79,
+               ATTRB=(ASKIP,BRT),
+               COLOR=BLUE,
+               INITIAL='NEXUSBANK — MODIFICA ANAGRAFICA CLIENTE        N
+               MOD'
+*
+* Riga 2: Avviso autorizzazione
+         DFHMDF POS=(2,1),
+               LENGTH=60,
+               ATTRB=(ASKIP),
+               COLOR=PINK,
+               INITIAL='  Funzione riservata a RESPONSABILE o superiore'
+*
+* ---------------------------------------------------------------
+* SEZIONE RICERCA (Passo 1)
+* ---------------------------------------------------------------
+         DFHMDF POS=(4,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=BLUE,
+               INITIAL='--- RICERCA CLIENTE -----------------------------------------
+               --------'
+*
+         DFHMDF POS=(5,2),
+               LENGTH=22,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='COD.FISCALE / P.IVA :'
+NMODCF   DFHMDF POS=(5,25),
+               LENGTH=16,
+               ATTRB=(UNPROT,IC),
+               COLOR=YELLOW
+         DFHMDF POS=(5,42),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* ---------------------------------------------------------------
+* SEZIONE DATI CLIENTE (Passo 2 — output da DB2, poi input modifica)
+* ---------------------------------------------------------------
+         DFHMDF POS=(7,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=BLUE,
+               INITIAL='--- DATI CLIENTE (modificare i campi da aggiornare) ---------
+               --------'
+*
+* Riga 8: Dati anagrafici NON modificabili (output protetto)
+         DFHMDF POS=(8,2),
+               LENGTH=10,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='NOME/RAG. '
+NMODNOME DFHMDF POS=(8,12),
+               LENGTH=50,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+*
+         DFHMDF POS=(9,2),
+               LENGTH=10,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='COD.FISC. '
+NMODCFOU DFHMDF POS=(9,12),
+               LENGTH=16,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+         DFHMDF POS=(9,30),
+               LENGTH=6,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='TIPO: '
+NMODTIPO DFHMDF POS=(9,36),
+               LENGTH=1,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+*
+* Riga 10-11: Indirizzo (modificabile)
+         DFHMDF POS=(10,2),
+               LENGTH=10,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='INDIRIZZO '
+NMODIND  DFHMDF POS=(10,12),
+               LENGTH=60,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(10,73),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+         DFHMDF POS=(11,2),
+               LENGTH=5,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='CAP  '
+NMODCAP  DFHMDF POS=(11,7),
+               LENGTH=5,
+               ATTRB=(UNPROT,NUM),
+               COLOR=YELLOW
+         DFHMDF POS=(11,13),
+               LENGTH=8,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='COMUNE: '
+NMODCOM  DFHMDF POS=(11,21),
+               LENGTH=30,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(11,52),
+               LENGTH=5,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='PROV:'
+NMODPRO  DFHMDF POS=(11,57),
+               LENGTH=2,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(11,60),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* Riga 12-13: Contatti (modificabili)
+         DFHMDF POS=(12,2),
+               LENGTH=10,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='TELEFONO  '
+NMODTEL  DFHMDF POS=(12,12),
+               LENGTH=20,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(12,33),
+               LENGTH=10,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='CELLULARE '
+NMODCEL  DFHMDF POS=(12,43),
+               LENGTH=20,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(12,64),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+         DFHMDF POS=(13,2),
+               LENGTH=10,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='EMAIL     '
+NMODEML  DFHMDF POS=(13,12),
+               LENGTH=60,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(13,73),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* Riga 15: Stato cliente e rischio AML
+         DFHMDF POS=(15,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=BLUE,
+               INITIAL='--- STATO E CLASSIFICAZIONE (solo RESP/DIR) -----------------
+               --------'
+*
+         DFHMDF POS=(16,2),
+               LENGTH=18,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='STATO CLIENTE    :'
+NMODSTA  DFHMDF POS=(16,21),
+               LENGTH=2,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(16,24),
+               LENGTH=24,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='AT=Attivo SO=Sospeso'
+*
+         DFHMDF POS=(17,2),
+               LENGTH=18,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='RISCHIO AML      :'
+NMODAML  DFHMDF POS=(17,21),
+               LENGTH=1,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(17,23),
+               LENGTH=30,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='B=Basso M=Medio A=Alto (DIR)'
+*
+* Riga 22: Area messaggi
+NMODMSG  DFHMDF POS=(22,1),
+               LENGTH=79,
+               ATTRB=(PROT,FSET,BRT),
+               COLOR=RED
+*
+* Riga 23: Tasti funzione
+         DFHMDF POS=(23,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='INVIO=Cerca/Conferma/Salva   PF3=Menu   PF5=Res
+               et campi'
+*
+* Riga 24: Info operatore
+         DFHMDF POS=(24,1),
+               LENGTH=5,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='OPR: '
+NMODOPR  DFHMDF POS=(24,6),
+               LENGTH=8,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+         DFHMDF POS=(24,15),
+               LENGTH=8,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='FILIALE:'
+NMODFIL  DFHMDF POS=(24,23),
+               LENGTH=4,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+*
+         DFHMSD TYPE=FINAL
+         END

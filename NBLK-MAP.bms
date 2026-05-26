@@ -1,0 +1,261 @@
+         TITLE 'NBLKSET - NexusBank Blocco/Sblocco Conto Map Set'
+***********************************************************************
+* NBLK-MAP.BMS — Schermata blocco e sblocco conto corrente
+* Mapset: NBLKSET
+* Map:    NBLKMAP
+* Schermo: 24 righe x 80 colonne (3270 Model 2)
+*
+* Flusso pseudo-conversational (3 passi):
+*   Passo 1 (CA='00'): Input IBAN conto da bloccare/sbloccare
+*   Passo 2 (CA='01'): Visualizza stato attuale + scelgi operazione
+*   Passo 3 (CA='02'): Conferma operazione, esecuzione
+*
+* Operazioni supportate:
+*   BL = Blocco conto (AT -> BL): blocca ogni operazione di addebito
+*   SB = Sblocco conto (BL -> AT): ripristina operatività normale
+*   PG = Pignoramento (AT/BL -> PG): solo DIR, richiede rif. legale
+*   SO = Sospensione (AT -> SO): limitazione parziale operazioni
+*
+* Autorizzazione:
+*   RESP: può bloccare (BL) e sbloccare (SB)
+*   DIR:  può bloccare, sbloccare, pignorare (PG), sospendere (SO)
+*
+* Nota: il blocco non impedisce gli accrediti (bonifici in entrata,
+* interessi, standing orders in accredito) ma impedisce prelievi,
+* bonifici in uscita e pagamenti. Comportamento conforme a
+* Circolare Banca d'Italia n. 285 cap. VII.
+*
+* Campi output visibili dopo ricerca:
+*   NBLKNOME  Nome intestatario
+*   NBLKSALD  Saldo attuale
+*   NBLKSTAT  Stato conto corrente
+*   NBLKDISP  Saldo disponibile
+*   NBLKHLDK  Importo totale hold attivi
+*
+* Campi input:
+*   NBLKIBAN  IBAN del conto (ricerca)
+*   NBLKOPER  Operazione richiesta: BL/SB/PG/SO
+*   NBLKMOTV  Motivazione (obbligatoria per PG, facoltativa altrove)
+*   NBLKRLEG  Riferimento legale (obbligatorio per PG)
+***********************************************************************
+NBLKSET  DFHMSD TYPE=&SYSPARM,
+               LANG=COBOL,
+               MODE=INOUT,
+               TERM=3270-2,
+               CTRL=FREEKB,
+               STORAGE=AUTO,
+               TIOAPFX=YES
+*
+NBLKMAP  DFHMDI SIZE=(24,80),
+               LINE=1,
+               COLUMN=1
+*
+* Riga 1: Intestazione
+         DFHMDF POS=(1,1),
+               LENGTH=79,
+               ATTRB=(ASKIP,BRT),
+               COLOR=BLUE,
+               INITIAL='NEXUSBANK — BLOCCO / SBLOCCO CONTO CORRENTE    N
+               BLK'
+*
+* Riga 2: Avviso autorizzazione
+         DFHMDF POS=(2,1),
+               LENGTH=60,
+               ATTRB=(ASKIP),
+               COLOR=PINK,
+               INITIAL='  Funzione riservata a RESPONSABILE o superiore'
+*
+* ---------------------------------------------------------------
+* SEZIONE RICERCA CONTO
+* ---------------------------------------------------------------
+         DFHMDF POS=(4,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=BLUE,
+               INITIAL='--- RICERCA CONTO -------------------------------------------
+               --------'
+*
+         DFHMDF POS=(5,2),
+               LENGTH=7,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='IBAN  :'
+NBLKIBAN DFHMDF POS=(5,10),
+               LENGTH=27,
+               ATTRB=(UNPROT,IC),
+               COLOR=YELLOW
+         DFHMDF POS=(5,38),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* ---------------------------------------------------------------
+* SEZIONE DATI CONTO (output dopo ricerca)
+* ---------------------------------------------------------------
+         DFHMDF POS=(7,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=BLUE,
+               INITIAL='--- SITUAZIONE CONTO ----------------------------------------
+               --------'
+*
+         DFHMDF POS=(8,2),
+               LENGTH=14,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='INTESTATARIO  '
+NBLKNOME DFHMDF POS=(8,16),
+               LENGTH=50,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+*
+         DFHMDF POS=(9,2),
+               LENGTH=14,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='STATO CONTO   '
+NBLKSTAT DFHMDF POS=(9,16),
+               LENGTH=2,
+               ATTRB=(PROT,FSET,BRT),
+               COLOR=YELLOW
+         DFHMDF POS=(9,19),
+               LENGTH=30,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='AT=Attivo BL=Bloccato PG=Pign.'
+*
+         DFHMDF POS=(10,2),
+               LENGTH=14,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='SALDO CONTAB. '
+NBLKSALD DFHMDF POS=(10,16),
+               LENGTH=15,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE,
+               PICOUT='ZZZ.ZZZ.ZZZ,99-'
+         DFHMDF POS=(10,32),
+               LENGTH=4,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL=' EUR'
+*
+         DFHMDF POS=(11,2),
+               LENGTH=14,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='SALDO DISP.   '
+NBLKDISP DFHMDF POS=(11,16),
+               LENGTH=15,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE,
+               PICOUT='ZZZ.ZZZ.ZZZ,99-'
+         DFHMDF POS=(11,32),
+               LENGTH=4,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL=' EUR'
+*
+         DFHMDF POS=(12,2),
+               LENGTH=14,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='HOLD ATTIVI   '
+NBLKHLDK DFHMDF POS=(12,16),
+               LENGTH=15,
+               ATTRB=(PROT,FSET),
+               COLOR=PINK,
+               PICOUT='ZZZ.ZZZ.ZZZ,99'
+         DFHMDF POS=(12,32),
+               LENGTH=4,
+               ATTRB=(ASKIP),
+               COLOR=PINK,
+               INITIAL=' EUR'
+*
+* ---------------------------------------------------------------
+* SEZIONE OPERAZIONE RICHIESTA
+* ---------------------------------------------------------------
+         DFHMDF POS=(14,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=BLUE,
+               INITIAL='--- OPERAZIONE RICHIESTA ------------------------------------
+               --------'
+*
+         DFHMDF POS=(15,2),
+               LENGTH=14,
+               ATTRB=(ASKIP,BRT),
+               COLOR=GREEN,
+               INITIAL='OPERAZIONE    '
+NBLKOPER DFHMDF POS=(15,16),
+               LENGTH=2,
+               ATTRB=(UNPROT,NUM),
+               COLOR=YELLOW
+         DFHMDF POS=(15,19),
+               LENGTH=50,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='BL=Blocca  SB=Sblocca  SO=Sospendi  PG=Pignora'
+*
+         DFHMDF POS=(16,2),
+               LENGTH=14,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='MOTIVAZIONE   '
+NBLKMOTV DFHMDF POS=(16,16),
+               LENGTH=60,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(16,77),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+         DFHMDF POS=(17,2),
+               LENGTH=14,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='RIF.LEGALE    '
+NBLKRLEG DFHMDF POS=(17,16),
+               LENGTH=35,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(17,52),
+               LENGTH=28,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='(obbligatorio per PG)'
+*
+* Riga 22: Area messaggi
+NBLKMSG  DFHMDF POS=(22,1),
+               LENGTH=79,
+               ATTRB=(PROT,FSET,BRT),
+               COLOR=RED
+*
+* Riga 23: Tasti funzione
+         DFHMDF POS=(23,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='INVIO=Cerca/Conferma/Esegui   PF3=Menu'
+*
+* Riga 24: Info operatore
+         DFHMDF POS=(24,1),
+               LENGTH=5,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='OPR: '
+NBLKOPR  DFHMDF POS=(24,6),
+               LENGTH=8,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+         DFHMDF POS=(24,15),
+               LENGTH=8,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='FILIALE:'
+NBLKFIL  DFHMDF POS=(24,23),
+               LENGTH=4,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+*
+         DFHMSD TYPE=FINAL
+         END

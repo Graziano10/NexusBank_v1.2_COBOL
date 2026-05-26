@@ -1,0 +1,173 @@
+         TITLE 'NMNUSET - NexusBank Menu Principale Map Set'
+***********************************************************************
+* NMNU-MAP.BMS — Menu principale NexusBank
+* Mapset: NMNUSET
+* Map:    NMNU MAP
+* Schermo: 24 righe x 80 colonne (3270 Model 2)
+***********************************************************************
+NMNUSET  DFHMSD TYPE=&SYSPARM,
+               LANG=COBOL,
+               MODE=INOUT,
+               TERM=3270-2,
+               CTRL=FREEKB,
+               STORAGE=AUTO,
+               TIOAPFX=YES
+*
+NMNU MAP  DFHMDI SIZE=(24,80),
+               LINE=1,
+               COLUMN=1
+*
+* Riga 1: Intestazione
+         DFHMDF POS=(1,1),
+               LENGTH=79,
+               ATTRB=(ASKIP,BRT),
+               COLOR=BLUE,
+               INITIAL='NEXUSBANK S.p.A.                        NMNU
+               SISTEMA BANCARIO '
+*
+* Riga 2: Data corrente
+         DFHMDF POS=(2,1),
+               LENGTH=8,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='DATA:   '
+NMNUTOD  DFHMDF POS=(2,9),
+               LENGTH=10,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+*
+* Riga 4: Dati operatore
+         DFHMDF POS=(4,2),
+               LENGTH=12,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='OPERATORE : '
+NMNUOPR  DFHMDF POS=(4,14),
+               LENGTH=30,
+               ATTRB=(PROT,FSET),
+               COLOR=YELLOW
+         DFHMDF POS=(4,45),
+               LENGTH=8,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='RUOLO:  '
+NMNUROL  DFHMDF POS=(4,53),
+               LENGTH=4,
+               ATTRB=(PROT,FSET),
+               COLOR=YELLOW
+*
+* Riga 5: Filiale
+         DFHMDF POS=(5,2),
+               LENGTH=12,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='FILIALE   : '
+NMNUFIL  DFHMDF POS=(5,14),
+               LENGTH=40,
+               ATTRB=(PROT,FSET),
+               COLOR=YELLOW
+*
+* Riga 7: Separatore e titolo menu
+         DFHMDF POS=(7,1),
+               LENGTH=79,
+               ATTRB=(ASKIP,BRT),
+               COLOR=BLUE,
+               INITIAL='============ SELEZIONARE FUNZIONE ======
+               =========================================='
+*
+* Riga 9: Funzione 1
+         DFHMDF POS=(9,10),
+               LENGTH=40,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='  1.  CONSULTA SALDO'
+*
+* Riga 10: Funzione 2
+         DFHMDF POS=(10,10),
+               LENGTH=40,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='  2.  DEPOSITO'
+*
+* Riga 11: Funzione 3
+         DFHMDF POS=(11,10),
+               LENGTH=40,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='  3.  PRELIEVO'
+*
+* Riga 12: Funzione 4
+         DFHMDF POS=(12,10),
+               LENGTH=40,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='  4.  BONIFICO'
+*
+* Riga 13: Funzione 5
+         DFHMDF POS=(13,10),
+               LENGTH=40,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='  5.  ESTRATTO CONTO / MOVIMENTI'
+*
+* Riga 14: Funzione 6 (disabilitabile per cassieri)
+         DFHMDF POS=(14,10),
+               LENGTH=12,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='  6.  '
+NMNU6DSC DFHMDF POS=(14,16),
+               LENGTH=20,
+               ATTRB=(PROT,FSET),
+               COLOR=GREEN
+*
+* Riga 15: Funzione 7 — solo RESP+
+         DFHMDF POS=(15,10),
+               LENGTH=40,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='  7.  MODIFICA ANAGRAFICA CLIENTE'
+*
+* Riga 16: Funzione 8 — solo RESP+
+         DFHMDF POS=(16,10),
+               LENGTH=40,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='  8.  BLOCCO / SBLOCCO CONTO'
+*
+* Riga 16: Funzione 9
+         DFHMDF POS=(16,10),
+               LENGTH=40,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='  9.  FINE SESSIONE'
+*
+* Riga 18: Campo selezione
+         DFHMDF POS=(18,10),
+               LENGTH=14,
+               ATTRB=(ASKIP,BRT),
+               COLOR=WHITE,
+               INITIAL='SELEZIONE -->'
+NMNUSEL  DFHMDF POS=(18,25),
+               LENGTH=1,
+               ATTRB=(UNPROT,IC,NUM),
+               COLOR=YELLOW
+         DFHMDF POS=(18,27),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* Riga 22: Area messaggi
+NMNUMSG  DFHMDF POS=(22,1),
+               LENGTH=79,
+               ATTRB=(PROT,FSET,BRT),
+               COLOR=RED
+*
+* Riga 23: Tasti funzione
+         DFHMDF POS=(23,1),
+               LENGTH=40,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='INVIO=Esegui   PF3=Fine sessione   CLEAR=Esci'
+*
+         DFHMSD TYPE=FINAL
+         END

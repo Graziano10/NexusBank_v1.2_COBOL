@@ -1,0 +1,185 @@
+         TITLE 'NBONSET - NexusBank Bonifico Map Set'
+***********************************************************************
+* NBON-MAP.bms — BMS Map Definition: schermata bonifico
+* Mapset: NBONSET
+* Map:    NBONMAP
+*
+* La mappa 3270 è a 24 righe x 80 colonne (schermo standard IBM).
+* DFHMSD = Map Set Definition
+* DFHMDI = Map Definition Individual (una schermata)
+* DFHMDF = Map Definition Field (un campo della schermata)
+*
+* Attributi campo:
+*   ATTRB=(ASKIP)        = display only, cursore salta
+*   ATTRB=(UNPROT,IC)    = input, riceve cursore automaticamente
+*   ATTRB=(UNPROT,NUM)   = input solo numerico
+*   ATTRB=(PROT,FSET)    = output modificabile dal programma
+*   ATTRB=(DRK,PROT)     = campo nascosto (es. password)
+*   COLOR=BLUE/RED/GREEN/YELLOW/TURQUOISE/PINK = colore su 3279
+***********************************************************************
+NBONSET  DFHMSD TYPE=&SYSPARM,
+               LANG=COBOL,
+               MODE=INOUT,
+               TERM=3270-2,
+               CTRL=FREEKB,
+               STORAGE=AUTO,
+               TIOAPFX=YES
+*
+NBONMAP  DFHMDI SIZE=(24,80),
+               LINE=1,
+               COLUMN=1
+*
+* Riga 1: Intestazione sistema
+         DFHMDF POS=(1,1),
+               LENGTH=79,
+               ATTRB=(ASKIP,BRT),
+               COLOR=BLUE,
+               INITIAL='NEXUSBANK - SISTEMA BANCARIO                    NE
+               XUSBK/NBON'
+*
+* Riga 2: Titolo transazione
+         DFHMDF POS=(2,27),
+               LENGTH=24,
+               ATTRB=(ASKIP,BRT),
+               COLOR=TURQUOISE,
+               INITIAL='ESECUZIONE BONIFICO'
+*
+* Riga 4: IBAN ordinante
+         DFHMDF POS=(4,2),
+               LENGTH=18,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='IBAN ORDINANTE    :'
+NBONORD  DFHMDF POS=(4,21),
+               LENGTH=27,
+               ATTRB=(UNPROT,IC),
+               COLOR=YELLOW
+         DFHMDF POS=(4,49),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* Riga 5: IBAN beneficiario
+         DFHMDF POS=(5,2),
+               LENGTH=18,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='IBAN BENEFICIARIO :'
+NBONBEN  DFHMDF POS=(5,21),
+               LENGTH=27,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(5,49),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* Riga 6: Nome beneficiario
+         DFHMDF POS=(6,2),
+               LENGTH=18,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='NOME BENEFICIARIO :'
+NBONNOME DFHMDF POS=(6,21),
+               LENGTH=50,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(6,72),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* Riga 8: Importo
+         DFHMDF POS=(8,2),
+               LENGTH=18,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='IMPORTO EUR       :'
+NBONIMP  DFHMDF POS=(8,21),
+               LENGTH=15,
+               ATTRB=(UNPROT,NUM),
+               COLOR=YELLOW,
+               PICIN='9(13)V99',
+               PICOUT='ZZZ.ZZZ.ZZZ,99'
+         DFHMDF POS=(8,37),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* Riga 9: Saldo corrente (output, non modificabile)
+         DFHMDF POS=(9,2),
+               LENGTH=18,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='SALDO DISPONIBILE :'
+NBONSALD DFHMDF POS=(9,21),
+               LENGTH=15,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE,
+               PICOUT='ZZZ.ZZZ.ZZZ,99'
+         DFHMDF POS=(9,37),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* Riga 11: Causale ABI
+         DFHMDF POS=(11,2),
+               LENGTH=18,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='CAUSALE ABI       :'
+NBONCAU  DFHMDF POS=(11,21),
+               LENGTH=6,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(11,28),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* Riga 12: Descrizione libera
+         DFHMDF POS=(12,2),
+               LENGTH=18,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='DESCRIZIONE       :'
+NBONDESC DFHMDF POS=(12,21),
+               LENGTH=58,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(12,80),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* Riga 22: Area messaggi (errori e conferme)
+         DFHMDF POS=(22,1),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+NBONMSG  DFHMDF POS=(22,2),
+               LENGTH=79,
+               ATTRB=(PROT,FSET,BRT),
+               COLOR=RED
+*
+* Riga 23: Tasti funzione
+         DFHMDF POS=(23,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='PF3=USCITA   INVIO=CONFERMA/ESEGUI'
+*
+* Riga 24: Dati sessione (output)
+         DFHMDF POS=(24,1),
+               LENGTH=8,
+               ATTRB=(ASKIP,BRT),
+               COLOR=TURQUOISE,
+               INITIAL='OPR:    '
+NBONOPR  DFHMDF POS=(24,5),
+               LENGTH=8,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+         DFHMDF POS=(24,14),
+               LENGTH=8,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='FILIALE:'
+NBONFIL  DFHMDF POS=(24,23),
+               LENGTH=4,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+*
+         DFHMSD TYPE=FINAL
+         END

@@ -1,0 +1,13 @@
+{
+  "zopeneditor.copybooks.localPath": [
+    "${workspaceFolder}"
+  ],
+  "zopeneditor.server.loglevel": "off",
+  "cobol-lsp.copybookLocalPath": [
+    "${workspaceFolder}"
+  ],
+  "cobol-lsp.copybookFileExtensions": [
+    "CPY",
+    "cpy"
+  ]
+}

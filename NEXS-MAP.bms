@@ -1,0 +1,118 @@
+         TITLE 'NEXSMSET - NexusBank Consulta Saldo Map Set'
+***********************************************************************
+* NEXS-MAP.BMS — Schermata consulta saldo conto
+* Mapset: NEXSMSET
+* Map:    NEXSMAP
+***********************************************************************
+NEXSMSET DFHMSD TYPE=&SYSPARM,
+               LANG=COBOL,
+               MODE=INOUT,
+               TERM=3270-2,
+               CTRL=FREEKB,
+               STORAGE=AUTO,
+               TIOAPFX=YES
+*
+NEXSMAP  DFHMDI SIZE=(24,80),
+               LINE=1,
+               COLUMN=1
+*
+* Riga 1: Header
+         DFHMDF POS=(1,1),LENGTH=79,ATTRB=(ASKIP,BRT),COLOR=BLUE,
+               INITIAL='NEXUSBANK — CONSULTA SALDO E POSIZIONE CONTO   
+               NEXS'
+*
+* Riga 3: IBAN di ricerca (input)
+         DFHMDF POS=(3,2),LENGTH=7,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='IBAN  :'
+NEXSIBAN DFHMDF POS=(3,10),LENGTH=27,ATTRB=(UNPROT,IC),COLOR=YELLOW
+         DFHMDF POS=(3,38),LENGTH=1,ATTRB=(ASKIP)
+*
+* Riga 5: Separatore risultati
+         DFHMDF POS=(5,1),LENGTH=79,ATTRB=(ASKIP),COLOR=BLUE,
+               INITIAL='--- DATI CLIENTE -----------------------------------------
+               ----------'
+*
+* Riga 6: Nome cliente
+         DFHMDF POS=(6,2),LENGTH=12,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='INTESTATARIO'
+NEXSNOME DFHMDF POS=(6,15),LENGTH=50,ATTRB=(PROT,FSET),COLOR=TURQUOISE
+*
+* Riga 7: Codice fiscale
+         DFHMDF POS=(7,2),LENGTH=12,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='COD. FISCALE'
+NEXSCF   DFHMDF POS=(7,15),LENGTH=16,ATTRB=(PROT,FSET),COLOR=TURQUOISE
+*
+* Riga 8: Tipo e valuta
+         DFHMDF POS=(8,2),LENGTH=12,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='TIPO CONTO  '
+NEXSTIPO DFHMDF POS=(8,15),LENGTH=2,ATTRB=(PROT,FSET),COLOR=TURQUOISE
+         DFHMDF POS=(8,20),LENGTH=7,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='VALUTA:'
+NEXSVAL  DFHMDF POS=(8,28),LENGTH=3,ATTRB=(PROT,FSET),COLOR=TURQUOISE
+*
+* Riga 9: Filiale
+         DFHMDF POS=(9,2),LENGTH=12,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='FILIALE     '
+NEXSFIL  DFHMDF POS=(9,15),LENGTH=40,ATTRB=(PROT,FSET),COLOR=TURQUOISE
+*
+* Riga 11: Separatore saldi
+         DFHMDF POS=(11,1),LENGTH=79,ATTRB=(ASKIP),COLOR=BLUE,
+               INITIAL='--- SALDI ------------------------------------------------
+               ----------'
+*
+* Riga 12: Saldo contabile
+         DFHMDF POS=(12,2),LENGTH=20,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='SALDO CONTABILE  EUR'
+NEXSSALD DFHMDF POS=(12,23),LENGTH=15,ATTRB=(PROT,FSET,BRT),
+               COLOR=TURQUOISE,
+               PICOUT='ZZZ.ZZZ.ZZZ,99-'
+*
+* Riga 13: Saldo disponibile
+         DFHMDF POS=(13,2),LENGTH=20,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='DISPONIBILE      EUR'
+NEXSDISP DFHMDF POS=(13,23),LENGTH=15,ATTRB=(PROT,FSET,BRT),
+               COLOR=YELLOW,
+               PICOUT='ZZZ.ZZZ.ZZZ,99-'
+*
+* Riga 14: Blocchi
+         DFHMDF POS=(14,2),LENGTH=20,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='IMPORTO BLOCCATO EUR'
+NEXSBLK  DFHMDF POS=(14,23),LENGTH=15,ATTRB=(PROT,FSET),
+               COLOR=PINK,
+               PICOUT='ZZZ.ZZZ.ZZZ,99'
+*
+* Riga 15: Fido
+         DFHMDF POS=(15,2),LENGTH=20,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='FIDO CONCESSO    EUR'
+NEXSFIDO DFHMDF POS=(15,23),LENGTH=15,ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE,
+               PICOUT='ZZZ.ZZZ.ZZZ,99'
+*
+* Riga 17: Date
+         DFHMDF POS=(17,2),LENGTH=14,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='DATA APERTURA '
+NEXSAPE  DFHMDF POS=(17,16),LENGTH=10,ATTRB=(PROT,FSET),COLOR=TURQUOISE
+         DFHMDF POS=(17,28),LENGTH=14,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL=' ULT.MOVIMENTO'
+NEXSMOV  DFHMDF POS=(17,43),LENGTH=10,ATTRB=(PROT,FSET),COLOR=TURQUOISE
+*
+* Riga 18: Stato conto
+         DFHMDF POS=(18,2),LENGTH=7,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='STATO: '
+NEXSSTAT DFHMDF POS=(18,9),LENGTH=2,ATTRB=(PROT,FSET),COLOR=TURQUOISE
+*
+* Riga 22: Messaggi
+NEXSMSG  DFHMDF POS=(22,1),LENGTH=79,ATTRB=(PROT,FSET,BRT),COLOR=RED
+*
+* Riga 23: Tasti
+         DFHMDF POS=(23,1),LENGTH=79,ATTRB=(ASKIP),COLOR=GREEN,
+               INITIAL='INVIO=Cerca  PF3=Menu  PF5=Aggiorna  PF7=Movi
+               menti'
+*
+* Riga 24: Operatore
+         DFHMDF POS=(24,1),LENGTH=5,ATTRB=(ASKIP),COLOR=TURQUOISE,
+               INITIAL='OPR: '
+NEXSOPR  DFHMDF POS=(24,6),LENGTH=8,ATTRB=(PROT,FSET),COLOR=TURQUOISE
+*
+         DFHMSD TYPE=FINAL
+         END

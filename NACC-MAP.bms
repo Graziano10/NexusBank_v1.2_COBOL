@@ -1,0 +1,214 @@
+
+         TITLE 'NACCSET - NexusBank Apertura Conto Map Set'
+***********************************************************************
+* NACC-MAP.BMS — Schermata apertura nuovo conto
+* Mapset: NACCSET
+* Map:    NACCMAP
+* Schermo: 24 righe x 80 colonne (3270 Model 2)
+*
+* Flusso in 3 passi (pseudo-conversational):
+*   Passo 1: Ricerca cliente per Codice Fiscale / Partita IVA
+*   Passo 2: Conferma identità + inserimento parametri conto
+*   Passo 3: Visualizzazione IBAN assegnato dopo apertura
+*
+* Campi input:
+*   NACCCF   Codice fiscale / Partita IVA (ricerca cliente)
+*   NACCTCTO Tipo conto: CC/RS/DP/IN
+*   NACCVAL  Valuta: EUR/USD/GBP
+*   NACCFIDO Fido iniziale (solo RESP+)
+*
+* Campi output (popolati dopo ricerca cliente):
+*   NACCNOME Nome/ragione sociale cliente trovato
+*   NACCTIPO Tipo cliente (F=persona fisica, G=giuridica)
+*   NACCIBAN IBAN assegnato al nuovo conto
+*   NACCMSG  Area messaggi / errori / conferme
+***********************************************************************
+NACCSET  DFHMSD TYPE=&SYSPARM,
+               LANG=COBOL,
+               MODE=INOUT,
+               TERM=3270-2,
+               CTRL=FREEKB,
+               STORAGE=AUTO,
+               TIOAPFX=YES
+*
+NACCMAP  DFHMDI SIZE=(24,80),
+               LINE=1,
+               COLUMN=1
+*
+* Riga 1: Intestazione
+         DFHMDF POS=(1,1),
+               LENGTH=79,
+               ATTRB=(ASKIP,BRT),
+               COLOR=BLUE,
+               INITIAL='NEXUSBANK — APERTURA NUOVO CONTO CORRENTE      N
+               ACC'
+*
+* Riga 2: Avviso autorizzazione
+         DFHMDF POS=(2,1),
+               LENGTH=60,
+               ATTRB=(ASKIP),
+               COLOR=PINK,
+               INITIAL='  Funzione riservata a RESPONSABILE o superiore'
+*
+* Riga 4: Separatore ricerca cliente
+         DFHMDF POS=(4,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=BLUE,
+               INITIAL='--- RICERCA CLIENTE -----------------------------------------
+               --------'
+*
+* Riga 5: Codice Fiscale / Partita IVA (input ricerca)
+         DFHMDF POS=(5,2),
+               LENGTH=24,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='COD. FISCALE / P.IVA  :'
+NACCCF   DFHMDF POS=(5,26),
+               LENGTH=16,
+               ATTRB=(UNPROT,IC),
+               COLOR=YELLOW
+         DFHMDF POS=(5,43),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* Riga 7: Nome cliente (output — dopo ricerca)
+         DFHMDF POS=(7,2),
+               LENGTH=24,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='INTESTATARIO          :'
+NACCNOME DFHMDF POS=(7,26),
+               LENGTH=50,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+*
+* Riga 8: Tipo cliente (output)
+         DFHMDF POS=(8,2),
+               LENGTH=24,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='TIPO CLIENTE          :'
+NACCTIPO DFHMDF POS=(8,26),
+               LENGTH=1,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+         DFHMDF POS=(8,28),
+               LENGTH=26,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='(F=Persona fisica G=Giurid)'
+*
+* Riga 10: Separatore parametri conto
+         DFHMDF POS=(10,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=BLUE,
+               INITIAL='--- PARAMETRI NUOVO CONTO -----------------------------------
+               --------'
+*
+* Riga 11: Tipo conto (input)
+         DFHMDF POS=(11,2),
+               LENGTH=24,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='TIPO CONTO            :'
+NACCTCTO DFHMDF POS=(11,26),
+               LENGTH=2,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(11,29),
+               LENGTH=30,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='CC=Corrente RS=Risp DP=Dep IN=Inv'
+*
+* Riga 12: Valuta (input)
+         DFHMDF POS=(12,2),
+               LENGTH=24,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='VALUTA                :'
+NACCVAL  DFHMDF POS=(12,26),
+               LENGTH=3,
+               ATTRB=(UNPROT),
+               COLOR=YELLOW
+         DFHMDF POS=(12,30),
+               LENGTH=20,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='EUR USD GBP (default EUR)'
+*
+* Riga 13: Fido iniziale (input, solo per ruoli autorizzati)
+         DFHMDF POS=(13,2),
+               LENGTH=24,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='FIDO INIZIALE      EUR:'
+NACCFIDO DFHMDF POS=(13,26),
+               LENGTH=15,
+               ATTRB=(UNPROT,NUM),
+               COLOR=YELLOW,
+               PICIN='9(13)V99',
+               PICOUT='ZZZ.ZZZ.ZZZ,99'
+         DFHMDF POS=(13,42),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+*
+* Riga 15: Separatore risultato
+         DFHMDF POS=(15,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=BLUE,
+               INITIAL='--- IBAN ASSEGNATO ------------------------------------------
+               --------'
+*
+* Riga 16: IBAN generato (output dopo apertura)
+         DFHMDF POS=(16,2),
+               LENGTH=24,
+               ATTRB=(ASKIP,BRT),
+               COLOR=GREEN,
+               INITIAL='IBAN CONTO APERTO     :'
+NACCIBAN DFHMDF POS=(16,26),
+               LENGTH=27,
+               ATTRB=(PROT,FSET,BRT),
+               COLOR=YELLOW
+*
+* Riga 22: Area messaggi (errori, conferme, avvisi)
+         DFHMDF POS=(22,1),
+               LENGTH=1,
+               ATTRB=(ASKIP)
+NACCMSG  DFHMDF POS=(22,2),
+               LENGTH=79,
+               ATTRB=(PROT,FSET,BRT),
+               COLOR=RED
+*
+* Riga 23: Tasti funzione
+         DFHMDF POS=(23,1),
+               LENGTH=79,
+               ATTRB=(ASKIP),
+               COLOR=GREEN,
+               INITIAL='INVIO=Cerca/Conferma/Apri   PF3=Menu principale'
+*
+* Riga 24: Info operatore
+         DFHMDF POS=(24,1),
+               LENGTH=5,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='OPR: '
+NACCOPR  DFHMDF POS=(24,6),
+               LENGTH=8,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+         DFHMDF POS=(24,16),
+               LENGTH=9,
+               ATTRB=(ASKIP),
+               COLOR=TURQUOISE,
+               INITIAL='FILIALE: '
+NACCFIL  DFHMDF POS=(24,25),
+               LENGTH=4,
+               ATTRB=(PROT,FSET),
+               COLOR=TURQUOISE
+*
+         DFHMSD TYPE=FINAL
+         END
